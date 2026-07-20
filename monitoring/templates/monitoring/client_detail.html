@@ -1,0 +1,130 @@
+{% extends 'monitoring/base.html' %}
+{% block title %}{{ client.nama }} - CV Putra Unggul Jaya{% endblock %}
+{% block nav_client %}active{% endblock %}
+{% block page_title %}Detail Klien{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'client_list' %}">Data Klien</a></li>
+        <li class="breadcrumb-item active">{{ client.nama }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body text-center pt-4">
+                <div class="avatar-circle mx-auto mb-3" style="width:64px;height:64px;font-size:1.4rem;">
+                    {{ client.nama|first|upper }}
+                </div>
+                <h5 class="mb-0 fw-bold">{{ client.nama }}</h5>
+                <p class="text-muted mb-3" style="font-size:0.85rem;">{{ client.perusahaan }}</p>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <a href="{% url 'client_update' client.pk %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <a href="{% url 'client_delete' client.pk %}" class="btn btn-danger btn-sm">
+                        <i class="bi bi-trash me-1"></i>Hapus
+                    </a>
+                </div>
+            </div>
+            <div class="card-body border-top">
+                <div class="mb-2 d-flex align-items-start gap-2">
+                    <i class="bi bi-telephone-fill text-primary mt-1"></i>
+                    <div>
+                        <div class="text-muted" style="font-size:0.72rem;">TELEPON</div>
+                        <div style="font-size:0.88rem;">{{ client.telepon }}</div>
+                    </div>
+                </div>
+                {% if client.email %}
+                <div class="mb-2 d-flex align-items-start gap-2">
+                    <i class="bi bi-envelope-fill text-primary mt-1"></i>
+                    <div>
+                        <div class="text-muted" style="font-size:0.72rem;">EMAIL</div>
+                        <div style="font-size:0.88rem;">{{ client.email }}</div>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="d-flex align-items-start gap-2">
+                    <i class="bi bi-geo-alt-fill text-primary mt-1"></i>
+                    <div>
+                        <div class="text-muted" style="font-size:0.72rem;">ALAMAT</div>
+                        <div style="font-size:0.88rem;">{{ client.alamat }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-around text-center">
+                <div>
+                    <div class="fw-bold text-primary">{{ projects.count }}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">Total Proyek</div>
+                </div>
+                <div>
+                    <div class="fw-bold text-success">{{ client.get_active_projects_count }}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">Proyek Aktif</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-folder2-open me-2 text-primary"></i>Riwayat Proyek</span>
+                <a href="{% url 'project_create' %}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Tambah Proyek
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Proyek</th>
+                                <th>Kategori</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+                                <th class="text-center">Progress</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in projects %}
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-medium" style="font-size:0.85rem;">{{ p.nama_proyek }}</div>
+                                    <div class="text-muted" style="font-size:0.72rem;">{{ p.kode_proyek }}</div>
+                                </td>
+                                <td><small>{{ p.get_kategori_display }}</small></td>
+                                <td>
+                                    <small {% if p.is_overdue %}class="text-danger fw-bold"{% endif %}>
+                                        {{ p.deadline|date:"d M Y" }}
+                                    </small>
+                                </td>
+                                <td><span class="badge bg-{{ p.get_status_badge }}">{{ p.get_status_display }}</span></td>
+                                <td style="min-width:90px;">
+                                    <div class="progress" style="height:5px;">
+                                        <div class="progress-bar bg-{{ p.get_progress_color }}" style="width:{{ p.progress }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ p.progress }}%</small>
+                                </td>
+                                <td class="text-center">
+                                    <a href="{% url 'project_detail' p.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-3">Belum ada proyek untuk klien ini</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'konstruksi/base.html' %}
+{% block title %}Data Proyek - CV Putra Unggul Jaya{% endblock %}
+{% block page_title %}Data Proyek{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-kanban text-primary me-2"></i>Daftar Proyek</span>
+        <a href="{% url 'project-create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Tambah Proyek
+        </a>
+    </div>
+    <div class="card-body">
+        <!-- Filter -->
+        <form method="get" class="row g-2 mb-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-500 mb-1">Cari Proyek</label>
+                {{ filter_form.search }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-500 mb-1">Status</label>
+                {{ filter_form.status }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-500 mb-1">Kategori</label>
+                {{ filter_form.kategori }}
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Nama Proyek</th>
+                        <th>Klien</th>
+                        <th>Kategori</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in projects %}
+                <tr>
+                    <td><span class="fw-500 font-monospace small">{{ p.kode_proyek }}</span></td>
+                    <td>
+                        <a href="{% url 'project-detail' p.pk %}" class="text-decoration-none text-dark fw-500">
+                            {{ p.nama_proyek|truncatechars:40 }}
+                        </a>
+                        <div class="text-muted small">{{ p.lokasi|truncatechars:30 }}</div>
+                    </td>
+                    <td class="small">{{ p.client.nama }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary">{{ p.get_kategori_display }}</span></td>
+                    <td>
+                        <small class="{% if p.is_overdue %}text-danger fw-500{% else %}text-muted{% endif %}">
+                            {% if p.is_overdue %}<i class="bi bi-exclamation-circle me-1"></i>{% endif %}
+                            {{ p.deadline|date:"d M Y" }}
+                        </small>
+                    </td>
+                    <td><span class="badge bg-{{ p.get_status_badge }}">{{ p.get_status_display }}</span></td>
+                    <td style="min-width:110px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height:6px;">
+                                <div class="progress-bar bg-{{ p.get_progress_color }}" style="width:{{ p.progress }}%"></div>
+                            </div>
+                            <small class="fw-500">{{ p.progress }}%</small>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'project-detail' p.pk %}" class="btn btn-outline-info" title="Detail"><i class="bi bi-eye"></i></a>
+                            <a href="{% url 'project-update' p.pk %}" class="btn btn-outline-warning" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'project-delete' p.pk %}" class="btn btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">
+                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>Belum ada data proyek
+                </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <nav class="mt-3">
+            <ul class="pagination pagination-sm justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

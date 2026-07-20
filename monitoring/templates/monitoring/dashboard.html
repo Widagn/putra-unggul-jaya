@@ -1,0 +1,260 @@
+{% extends 'monitoring/base.html' %}
+{% block title %}Dashboard - CV Putra Unggul Jaya{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS ROW -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="icon-box" style="background:rgba(26,35,126,0.1);">
+                    <i class="bi bi-folder2-open" style="color:#1a237e;"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;">Total Proyek</div>
+                    <div style="font-size:1.6rem;font-weight:700;color:#1a237e;line-height:1.2;">{{ total_proyek }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="icon-box" style="background:rgba(0,172,193,0.1);">
+                    <i class="bi bi-activity" style="color:#00acc1;"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;">Proyek Aktif</div>
+                    <div style="font-size:1.6rem;font-weight:700;color:#00acc1;line-height:1.2;">{{ proyek_aktif }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="icon-box" style="background:rgba(46,125,50,0.1);">
+                    <i class="bi bi-check-circle-fill" style="color:#2e7d32;"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;">Selesai</div>
+                    <div style="font-size:1.6rem;font-weight:700;color:#2e7d32;line-height:1.2;">{{ proyek_selesai }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="icon-box" style="background:rgba(255,111,0,0.1);">
+                    <i class="bi bi-people-fill" style="color:#ff6f00;"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;">Total Klien</div>
+                    <div style="font-size:1.6rem;font-weight:700;color:#ff6f00;line-height:1.2;">{{ total_klien }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if proyek_terlambat > 0 %}
+<div class="alert alert-danger d-flex align-items-center mb-4" style="border-radius:12px;border:none;border-left:4px solid #dc3545;">
+    <i class="bi bi-exclamation-triangle-fill me-2 overdue-badge"></i>
+    <strong>Peringatan!</strong>&nbsp;Terdapat <strong>{{ proyek_terlambat }} proyek</strong> yang melewati deadline.
+    <a href="{% url 'monitoring' %}" class="ms-auto btn btn-sm btn-danger">Lihat Detail</a>
+</div>
+{% endif %}
+
+<!-- CHARTS ROW -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center">
+                <i class="bi bi-pie-chart-fill me-2 text-primary"></i>
+                Status Proyek
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center" style="min-height:220px;">
+                <div style="max-width:260px;width:100%;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center">
+                <i class="bi bi-bar-chart-fill me-2 text-primary"></i>
+                Progress Rata-rata per Kategori (%)
+            </div>
+            <div class="card-body" style="min-height:220px;">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLES ROW -->
+<div class="row g-3">
+    <!-- Recent Projects -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-clock-history me-2 text-primary"></i>Proyek Terbaru</span>
+                <a href="{% url 'project_list' %}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Proyek</th>
+                                <th>Klien</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in recent_projects %}
+                            <tr>
+                                <td class="ps-3">
+                                    <a href="{% url 'project_detail' p.pk %}" class="text-decoration-none fw-medium" style="color:#1a237e;">{{ p.nama_proyek|truncatechars:30 }}</a>
+                                    <div class="text-muted" style="font-size:0.72rem;">{{ p.kode_proyek }}</div>
+                                </td>
+                                <td>
+                                    <span style="font-size:0.82rem;">{{ p.client.nama|truncatechars:20 }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ p.get_status_badge }}">{{ p.get_status_display }}</span>
+                                </td>
+                                <td style="min-width:100px;">
+                                    <div class="progress" style="height:6px;">
+                                        <div class="progress-bar bg-{{ p.get_progress_color }}" style="width:{{ p.progress }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ p.progress }}%</small>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">Belum ada data proyek</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Deadlines + Recent Updates -->
+    <div class="col-lg-5">
+        {% if upcoming_deadlines %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-alarm-fill me-2 text-warning"></i>Deadline Minggu Ini
+            </div>
+            <div class="card-body p-0">
+                {% for p in upcoming_deadlines %}
+                <div class="d-flex align-items-center gap-2 p-3 border-bottom">
+                    <div class="text-center" style="min-width:42px;background:#fff3e0;border-radius:8px;padding:4px 6px;">
+                        <div style="font-size:1rem;font-weight:700;color:#ff6f00;line-height:1;">{{ p.deadline.day }}</div>
+                        <div style="font-size:0.6rem;color:#ff6f00;">{{ p.deadline|date:"M" }}</div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div style="font-size:0.82rem;font-weight:500;">{{ p.nama_proyek|truncatechars:25 }}</div>
+                        <div style="font-size:0.72rem;color:#90a4ae;">{{ p.sisa_hari }} hari lagi</div>
+                    </div>
+                    <span class="badge bg-{{ p.get_status_badge }}">{{ p.progress }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bell-fill me-2 text-primary"></i>Update Progress Terbaru
+            </div>
+            <div class="list-group list-group-flush">
+                {% for u in recent_updates %}
+                <div class="list-group-item px-3 py-2">
+                    <div class="d-flex align-items-start gap-2">
+                        <div style="width:36px;height:36px;background:rgba(26,35,126,0.08);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:#1a237e;flex-shrink:0;">
+                            {{ u.persentase }}%
+                        </div>
+                        <div>
+                            <div style="font-size:0.82rem;font-weight:500;">{{ u.project.nama_proyek|truncatechars:25 }}</div>
+                            <div style="font-size:0.72rem;color:#90a4ae;">{{ u.tanggal|date:"d M Y" }} &bull; {{ u.keterangan|truncatechars:40 }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-center text-muted py-3" style="font-size:0.85rem;">Belum ada update progress</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const statusLabels = {{ chart_status_labels|safe }};
+const statusData = {{ chart_status_data|safe }};
+const statusColors = {{ chart_status_colors|safe }};
+
+if (statusData.length > 0) {
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusData,
+                backgroundColor: statusColors,
+                borderWidth: 2,
+                borderColor: '#fff',
+                hoverBorderWidth: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '65%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: { size: 11 }, padding: 10, boxWidth: 12 }
+                }
+            }
+        }
+    });
+}
+
+const progLabels = {{ chart_progress_labels|safe }};
+const progData = {{ chart_progress_data|safe }};
+
+if (progData.length > 0) {
+    new Chart(document.getElementById('progressChart'), {
+        type: 'bar',
+        data: {
+            labels: progLabels,
+            datasets: [{
+                label: 'Progress (%)',
+                data: progData,
+                backgroundColor: 'rgba(26,35,126,0.7)',
+                borderRadius: 6,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { min: 0, max: 100, ticks: { font: { size: 10 } }, grid: { color: '#f0f2f5' } },
+                x: { ticks: { font: { size: 9 }, maxRotation: 30 } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+</script>
+{% endblock %}

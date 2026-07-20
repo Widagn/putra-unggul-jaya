@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Monitoring CV Putra Unggul Jaya</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0d1545 0%, #1a237e 50%, #283593 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+            top: -200px; right: -100px;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            background: rgba(255,111,0,0.08);
+            border-radius: 50%;
+            bottom: -100px; left: -50px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 1rem;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #0d1545, #1a237e);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .login-header .logo-box {
+            width: 70px; height: 70px;
+            background: rgba(255,111,0,0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            border: 2px solid rgba(255,111,0,0.4);
+        }
+
+        .login-header h4 {
+            color: #fff;
+            font-weight: 700;
+            margin: 0;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .login-header p {
+            color: rgba(255,255,255,0.6);
+            margin: 0.3rem 0 0;
+            font-size: 0.8rem;
+        }
+
+        .login-body { padding: 2rem; }
+
+        .form-floating label { color: #90a4ae; font-size: 0.85rem; }
+
+        .form-control {
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            border-color: #1a237e;
+            box-shadow: 0 0 0 3px rgba(26,35,126,0.1);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #0d1545, #1a237e);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(26,35,126,0.35);
+            color: white;
+        }
+
+        .login-footer {
+            background: #f8f9fa;
+            padding: 1rem 2rem;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .input-icon-wrapper {
+            position: relative;
+        }
+
+        .input-icon-wrapper .icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #90a4ae;
+            z-index: 5;
+        }
+
+        .input-icon-wrapper .form-control {
+            padding-left: 2.8rem;
+        }
+
+        .alert { border-radius: 10px; border: none; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-box">
+                    <i class="bi bi-buildings-fill text-warning" style="font-size:2rem;"></i>
+                </div>
+                <h4>CV PUTRA UNGGUL JAYA</h4>
+                <p>Sistem Monitoring Progress Proyek</p>
+            </div>
+
+            <div class="login-body">
+                {% if form.errors %}
+                <div class="alert alert-danger d-flex align-items-center mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Username atau password salah. Silakan coba lagi.
+                </div>
+                {% endif %}
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} mb-3">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted" style="font-size:0.8rem;font-weight:500;">USERNAME</label>
+                        <div class="input-icon-wrapper">
+                            <i class="bi bi-person-fill icon"></i>
+                            <input type="text" name="username" class="form-control" placeholder="Masukkan username" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted" style="font-size:0.8rem;font-weight:500;">PASSWORD</label>
+                        <div class="input-icon-wrapper">
+                            <i class="bi bi-lock-fill icon"></i>
+                            <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Masukkan password" required>
+                            <button type="button" class="btn btn-link position-absolute end-0 top-50 translate-middle-y pe-3" onclick="togglePassword()" style="color:#90a4ae;text-decoration:none;">
+                                <i class="bi bi-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-login w-100">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Masuk ke Sistem
+                    </button>
+                </form>
+            </div>
+
+            <div class="login-footer">
+                <p class="text-muted mb-0" style="font-size:0.75rem;">
+                    &copy; 2024 CV Putra Unggul Jaya. Semua hak dilindungi.
+                </p>
+                <p class="text-muted mb-0" style="font-size:0.72rem;">
+                    Konstruksi &bull; Maintenance AC &bull; Interior &bull; ATK &bull; Elektronik
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+</body>
+</html>

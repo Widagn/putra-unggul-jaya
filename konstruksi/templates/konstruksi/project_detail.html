@@ -1,0 +1,308 @@
+{% extends 'konstruksi/base.html' %}
+{% block title %}{{ project.kode_proyek }} - Detail Proyek{% endblock %}
+{% block page_title %}Detail Proyek{% endblock %}
+
+{% block content %}
+<!-- Header Info -->
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-info-circle text-primary me-2"></i>Informasi Proyek</span>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'project-update' project.pk %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <a href="{% url 'project-delete' project.pk %}" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash me-1"></i>Hapus
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3 mb-3 pb-3 border-bottom">
+                    <div>
+                        <h5 class="mb-1">{{ project.nama_proyek }}</h5>
+                        <span class="badge bg-secondary font-monospace me-2">{{ project.kode_proyek }}</span>
+                        <span class="badge bg-{{ project.get_status_badge }}">{{ project.get_status_display }}</span>
+                        <span class="badge bg-info-subtle text-info ms-1">{{ project.get_kategori_display }}</span>
+                        {% if project.is_overdue %}<span class="badge bg-danger ms-1">OVERDUE</span>{% endif %}
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <dl class="mb-0">
+                            <dt class="text-muted small mb-0">Klien</dt>
+                            <dd class="mb-2"><a href="{% url 'client-detail' project.client.pk %}" class="text-decoration-none">{{ project.client.nama }}</a> — {{ project.client.perusahaan }}</dd>
+                            <dt class="text-muted small mb-0">Lokasi</dt>
+                            <dd class="mb-2 small">{{ project.lokasi }}</dd>
+                            <dt class="text-muted small mb-0">Nilai Kontrak</dt>
+                            <dd class="mb-0 fw-500">
+                                {% if project.nilai_kontrak %}Rp {{ project.nilai_kontrak|floatformat:0 }}{% else %}-{% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="mb-0">
+                            <dt class="text-muted small mb-0">Tanggal Mulai</dt>
+                            <dd class="mb-2">{{ project.tanggal_mulai|date:"d F Y" }}</dd>
+                            <dt class="text-muted small mb-0">Deadline</dt>
+                            <dd class="mb-2 {% if project.is_overdue %}text-danger fw-500{% endif %}">
+                                {{ project.deadline|date:"d F Y" }}
+                                {% if not project.is_overdue and project.status == 'berjalan' %}
+                                    <span class="text-muted small">({{ project.sisa_hari }} hari lagi)</span>
+                                {% endif %}
+                            </dd>
+                            <dt class="text-muted small mb-0">Deskripsi</dt>
+                            <dd class="small mb-0">{{ project.deskripsi|default:"-" }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="col-lg-4">
+        <div class="content-card h-100">
+            <div class="card-header"><i class="bi bi-bar-chart text-primary me-2"></i>Progress Keseluruhan</div>
+            <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                <div class="position-relative mb-3" style="width:140px;height:140px;">
+                    <canvas id="progressGauge" width="140" height="140"></canvas>
+                    <div class="position-absolute top-50 start-50 translate-middle">
+                        <div class="fw-700 fs-2 text-{{ project.get_progress_color }}">{{ project.progress }}%</div>
+                        <div class="text-muted small">Progress</div>
+                    </div>
+                </div>
+                <div class="w-100">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Mulai: {{ project.tanggal_mulai|date:"d/m/Y" }}</span>
+                        <span>Selesai: {{ project.deadline|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="progress" style="height:10px;">
+                        <div class="progress-bar bg-{{ project.get_progress_color }} rounded" style="width:{{ project.progress }}%"></div>
+                    </div>
+                </div>
+
+                <!-- Update Progress Form -->
+                <div class="w-100 mt-3 pt-3 border-top">
+                    <h6 class="fw-600 text-start mb-2"><i class="bi bi-pencil-square me-1"></i>Update Progress</h6>
+                    <form method="post" action="{% url 'progress-create' project.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label small fw-500 mb-1">Tanggal</label>
+                            {{ progress_form.tanggal }}
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-500 mb-1">Persentase (%)</label>
+                            {{ progress_form.persentase }}
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-500 mb-1">Keterangan</label>
+                            {{ progress_form.keterangan }}
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-500 mb-1">Diupdate Oleh</label>
+                            {{ progress_form.updated_by }}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-arrow-up-circle me-1"></i>Simpan Update
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress History & Photos -->
+<div class="row g-3 mb-3">
+    <!-- Progress Chart -->
+    <div class="col-lg-7">
+        <div class="content-card">
+            <div class="card-header"><i class="bi bi-graph-up text-primary me-2"></i>Grafik Progress</div>
+            <div class="card-body"><canvas id="progressChart" height="180"></canvas></div>
+        </div>
+    </div>
+    <!-- Progress History -->
+    <div class="col-lg-5">
+        <div class="content-card">
+            <div class="card-header"><i class="bi bi-clock-history text-primary me-2"></i>Riwayat Update</div>
+            <div class="card-body p-0" style="max-height:260px;overflow-y:auto;">
+                {% for u in progress_updates %}
+                <div class="p-3 border-bottom d-flex align-items-start gap-2">
+                    <span class="badge bg-primary mt-1">{{ u.persentase }}%</span>
+                    <div class="flex-grow-1">
+                        <div class="small fw-500">{{ u.tanggal|date:"d M Y" }} {% if u.updated_by %}<span class="text-muted">&mdash; {{ u.updated_by }}</span>{% endif %}</div>
+                        <div class="small text-muted">{{ u.keterangan }}</div>
+                    </div>
+                    <a href="{% url 'progress-delete' u.pk %}" class="btn btn-xs text-danger p-0" title="Hapus" onclick="return confirm('Hapus update ini?')">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-3 small">Belum ada update</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Photo Gallery -->
+<div class="content-card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-images text-primary me-2"></i>Dokumentasi Foto ({{ photos.count }})</span>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="bi bi-upload me-1"></i>Upload Foto
+        </button>
+    </div>
+    <div class="card-body">
+        {% if photos %}
+        <!-- Category tabs -->
+        <ul class="nav nav-pills nav-sm mb-3 gap-1" id="photoTabs">
+            <li class="nav-item"><button class="nav-link active btn-sm py-1" onclick="filterPhotos('all')">Semua ({{ photos.count }})</button></li>
+            <li class="nav-item"><button class="nav-link btn-sm py-1" onclick="filterPhotos('sebelum')">Sebelum</button></li>
+            <li class="nav-item"><button class="nav-link btn-sm py-1" onclick="filterPhotos('proses')">Proses</button></li>
+            <li class="nav-item"><button class="nav-link btn-sm py-1" onclick="filterPhotos('sesudah')">Sesudah</button></li>
+        </ul>
+        <div class="row g-3" id="photoGallery">
+            {% for photo in photos %}
+            <div class="col-sm-6 col-md-4 col-lg-3 photo-item" data-kategori="{{ photo.kategori }}">
+                <div class="card border-0 shadow-sm">
+                    <img src="{{ photo.foto.url }}" class="card-img-top" alt="{{ photo.get_kategori_display }}"
+                         style="height:160px;object-fit:cover;cursor:pointer;"
+                         onclick="document.getElementById('modalImg').src='{{ photo.foto.url }}';new bootstrap.Modal(document.getElementById('imgModal')).show();">
+                    <div class="card-body p-2">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="badge bg-secondary-subtle text-secondary small">{{ photo.get_kategori_display }}</span>
+                                {% if photo.keterangan %}<div class="text-muted small mt-1">{{ photo.keterangan|truncatechars:25 }}</div>{% endif %}
+                                <div class="text-muted" style="font-size:.7rem;">{{ photo.upload_date|date:"d/m/Y H:i" }}</div>
+                            </div>
+                            <a href="{% url 'photo-delete' photo.pk %}" class="btn btn-sm text-danger p-1" onclick="return confirm('Hapus foto ini?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-images fs-1 d-block mb-2 opacity-25"></i>
+            Belum ada foto dokumentasi. Upload foto untuk memulai.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header"><h5 class="modal-title">Upload Foto Dokumentasi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form method="post" action="{% url 'photo-upload' project.pk %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-500 small">Kategori Foto</label>
+                        {{ photo_form.kategori }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-500 small">Pilih Foto</label>
+                        {{ photo_form.foto }}
+                        <div class="form-text">Format: JPG, PNG, WebP. Maks 10MB.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-500 small">Keterangan (opsional)</label>
+                        {{ photo_form.keterangan }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="modal fade" id="imgModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 bg-dark">
+            <div class="modal-body p-1 text-center">
+                <img id="modalImg" src="" class="img-fluid rounded" style="max-height:80vh;">
+            </div>
+            <div class="modal-footer border-0 justify-content-center py-2">
+                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'project-list' %}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Kembali ke Daftar Proyek
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Progress gauge
+new Chart(document.getElementById('progressGauge'), {
+    type: 'doughnut',
+    data: {
+        datasets: [{
+            data: [{{ project.progress }}, {{ 100|add:"-"|add:project.progress|default:"100" }}],
+            backgroundColor: ['{% if project.progress >= 80 %}#16a34a{% elif project.progress >= 50 %}#0891b2{% elif project.progress >= 25 %}#f59e0b{% else %}#dc2626{% endif %}', '#f1f5f9'],
+            borderWidth: 0
+        }]
+    },
+    options: { cutout: '78%', plugins: { legend: { display: false }, tooltip: { enabled: false } }, animation: { duration: 1000 } }
+});
+
+// Progress history chart
+const dates = {{ chart_dates|safe }};
+const progress = {{ chart_progress|safe }};
+if (dates.length > 0) {
+    new Chart(document.getElementById('progressChart'), {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Progress (%)',
+                data: progress,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37,99,235,.08)',
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointBackgroundColor: '#2563eb',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { min: 0, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+} else {
+    document.getElementById('progressChart').parentElement.innerHTML = '<div class="text-center text-muted py-4 small"><i class="bi bi-graph-up me-1"></i>Belum ada data grafik</div>';
+}
+
+// Photo filter
+function filterPhotos(kategori) {
+    document.querySelectorAll('#photoTabs .nav-link').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.photo-item').forEach(el => {
+        el.style.display = (kategori === 'all' || el.dataset.kategori === kategori) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

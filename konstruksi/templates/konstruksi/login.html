@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CV Putra Unggul Jaya</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a3c6e 60%, #2563eb 100%);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        }
+        .login-card {
+            background: #fff; border-radius: 20px; padding: 2.5rem;
+            width: 100%; max-width: 420px;
+            box-shadow: 0 25px 50px rgba(0,0,0,.3);
+        }
+        .logo-box {
+            width: 64px; height: 64px; border-radius: 16px;
+            background: linear-gradient(135deg, #1a3c6e, #2563eb);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; color: #fff; margin: 0 auto 1rem;
+        }
+        .form-control { border-radius: 10px; padding: .75rem 1rem; border-color: #e2e8f0; }
+        .form-control:focus { border-color: #2563eb; box-shadow: 0 0 0 .25rem rgba(37,99,235,.15); }
+        .btn-login {
+            background: linear-gradient(135deg, #1a3c6e, #2563eb);
+            border: none; border-radius: 10px; padding: .75rem; font-weight: 600;
+            transition: opacity .2s;
+        }
+        .btn-login:hover { opacity: .9; }
+        .input-group-text { border-radius: 10px 0 0 10px; border-color: #e2e8f0; background: #f8fafc; }
+        .alert { border-radius: 10px; border: none; }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <div class="text-center mb-4">
+        <img src="{% static 'konstruksi/img/logo.png' %}" 
+     alt="Logo PUJ" 
+     style="width:80px;height:80px;object-fit:contain;margin:0 auto 1rem;display:block;">
+        <h4 class="fw-700 mb-0" style="color:#1a3c6e;">CV Putra Unggul Jaya</h4>
+        <p class="text-muted small mt-1">Sistem Monitoring Progress Proyek</p>
+    </div>
+
+    {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-danger py-2 mb-3">
+            <i class="bi bi-exclamation-circle me-2"></i>{{ msg }}
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 mb-3">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label fw-500 small">Username</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person text-muted"></i></span>
+                {{ form.username }}
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-500 small">Password</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock text-muted"></i></span>
+                {{ form.password }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-login w-100 text-white">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+        </button>
+    </form>
+
+    <div class="text-center mt-4">
+        <small class="text-muted">
+            Konstruksi &bull; Maintenance AC &bull; Interior &bull; ATK &bull; Elektronik
+        </small>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

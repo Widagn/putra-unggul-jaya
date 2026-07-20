@@ -1,0 +1,130 @@
+{% extends 'konstruksi/base.html' %}
+{% block title %}Laporan Proyek - CV Putra Unggul Jaya{% endblock %}
+{% block page_title %}Laporan Proyek{% endblock %}
+
+{% block content %}
+<!-- Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value text-primary">{{ total }}</div>
+            <div class="stat-label">Total Proyek</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value text-warning">{{ berjalan }}</div>
+            <div class="stat-label">Sedang Berjalan</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value text-success">{{ selesai }}</div>
+            <div class="stat-label">Selesai</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-value text-info">{{ avg_progress|floatformat:1 }}%</div>
+            <div class="stat-label">Rata-rata Progress</div>
+        </div>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <span><i class="bi bi-file-earmark-bar-graph text-primary me-2"></i>Laporan Progress Proyek</span>
+        <a href="{% url 'export-pdf' %}?status={{ status_filter }}&kategori={{ kategori_filter }}"
+           class="btn btn-danger btn-sm" target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+        </a>
+    </div>
+    <div class="card-body">
+        <!-- Filter -->
+        <form method="get" class="row g-2 mb-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-500 mb-1">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">-- Semua Status --</option>
+                    {% for val, label in status_choices %}
+                        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-500 mb-1">Kategori</label>
+                <select name="kategori" class="form-select form-select-sm">
+                    <option value="">-- Semua Kategori --</option>
+                    {% for val, label in kategori_choices %}
+                        <option value="{{ val }}" {% if kategori_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+                {% if status_filter or kategori_filter %}
+                    <a href="{% url 'laporan' %}" class="btn btn-secondary btn-sm ms-1">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="laporanTable">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode Proyek</th>
+                        <th>Nama Proyek</th>
+                        <th>Klien</th>
+                        <th>Kategori</th>
+                        <th>Tgl Mulai</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Nilai Kontrak</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in projects %}
+                <tr>
+                    <td class="text-muted small">{{ forloop.counter }}</td>
+                    <td><span class="font-monospace small fw-500">{{ p.kode_proyek }}</span></td>
+                    <td>
+                        <a href="{% url 'project-detail' p.pk %}" class="text-decoration-none text-dark fw-500">
+                            {{ p.nama_proyek|truncatechars:35 }}
+                        </a>
+                        <div class="text-muted small">{{ p.lokasi|truncatechars:30 }}</div>
+                    </td>
+                    <td class="small">{{ p.client.nama }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary small">{{ p.get_kategori_display }}</span></td>
+                    <td class="small">{{ p.tanggal_mulai|date:"d/m/Y" }}</td>
+                    <td class="small {% if p.is_overdue %}text-danger fw-500{% endif %}">
+                        {{ p.deadline|date:"d/m/Y" }}
+                        {% if p.is_overdue %}<i class="bi bi-exclamation-circle ms-1"></i>{% endif %}
+                    </td>
+                    <td><span class="badge bg-{{ p.get_status_badge }}">{{ p.get_status_display }}</span></td>
+                    <td style="min-width:100px;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height:6px;">
+                                <div class="progress-bar bg-{{ p.get_progress_color }}" style="width:{{ p.progress }}%"></div>
+                            </div>
+                            <small class="fw-500">{{ p.progress }}%</small>
+                        </div>
+                    </td>
+                    <td class="small">
+                        {% if p.nilai_kontrak %}Rp {{ p.nilai_kontrak|floatformat:0 }}{% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10" class="text-center text-muted py-4">
+                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>Tidak ada data proyek
+                </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

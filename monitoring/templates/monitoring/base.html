@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistem Monitoring Proyek - CV Putra Unggul Jaya{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #3949ab;
+            --primary-dark: #0d1545;
+            --secondary: #ff6f00;
+            --accent: #00acc1;
+            --success: #2e7d32;
+            --sidebar-width: 260px;
+            --sidebar-bg: #0d1545;
+            --topbar-height: 60px;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            color: #37474f;
+            overflow-x: hidden;
+        }
+
+        /* ---- SIDEBAR ---- */
+        #sidebar {
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, #1a237e 100%);
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1050;
+            transition: transform 0.3s ease;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+        }
+
+        #sidebar .sidebar-brand {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.15);
+        }
+
+        #sidebar .sidebar-brand h6 {
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 400;
+            opacity: 0.7;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+
+        #sidebar .sidebar-brand h5 {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin: 2px 0 0;
+            letter-spacing: 0.3px;
+        }
+
+        #sidebar .nav-section {
+            padding: 1rem 1rem 0.3rem;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #sidebar .nav-link {
+            color: rgba(255,255,255,0.75);
+            padding: 0.6rem 1.5rem;
+            font-size: 0.85rem;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 0;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        #sidebar .nav-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.08);
+            border-left-color: var(--secondary);
+        }
+
+        #sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(255,255,255,0.12);
+            border-left-color: var(--secondary);
+            font-weight: 600;
+        }
+
+        #sidebar .nav-link i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* ---- MAIN CONTENT ---- */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* ---- TOPBAR ---- */
+        #topbar {
+            height: var(--topbar-height);
+            background: #fff;
+            border-bottom: 1px solid #e8eaed;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            gap: 1rem;
+        }
+
+        #topbar .page-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .content-wrapper {
+            padding: 1.5rem;
+        }
+
+        /* ---- CARDS ---- */
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .card-header {
+            background: #fff;
+            border-bottom: 1px solid #f0f2f5;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* ---- PROGRESS BAR ---- */
+        .progress {
+            border-radius: 10px;
+            background-color: #e9ecef;
+        }
+
+        .progress-bar {
+            border-radius: 10px;
+        }
+
+        /* ---- BADGES ---- */
+        .badge { font-weight: 500; font-size: 0.73rem; }
+
+        /* ---- TABLES ---- */
+        .table th {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #78909c;
+            border-top: none;
+        }
+
+        .table td { font-size: 0.85rem; vertical-align: middle; }
+
+        /* ---- BUTTONS ---- */
+        .btn-primary { background: var(--primary); border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-light); border-color: var(--primary-light); }
+        
+        /* ---- SIDEBAR TOGGLE ---- */
+        #sidebarToggle {
+            background: none;
+            border: none;
+            color: #607d8b;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.3rem;
+            border-radius: 6px;
+        }
+
+        #sidebarToggle:hover { background: #f0f2f5; }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 768px) {
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.show { transform: translateX(0); }
+            #main-content { margin-left: 0; }
+        }
+
+        /* ---- MISC ---- */
+        .page-link { color: var(--primary); }
+        .page-item.active .page-link { background: var(--primary); border-color: var(--primary); }
+        
+        .breadcrumb-item.active { color: #90a4ae; }
+        .breadcrumb-item a { color: var(--primary); text-decoration: none; }
+        .breadcrumb { font-size: 0.8rem; }
+
+        .overdue-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e0e0e0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.7rem;
+            top: 0.4rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .photo-thumb {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .photo-thumb:hover { transform: scale(1.03); }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex align-items-center gap-2">
+            <div style="background:rgba(255,111,0,0.2);border-radius:8px;padding:6px 8px;">
+                <i class="bi bi-buildings-fill text-warning" style="font-size:1.2rem;"></i>
+            </div>
+            <div>
+                <h6>CV Putra Unggul Jaya</h6>
+                <h5>Sistem Monitoring</h5>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav flex-column mt-2">
+        <li class="nav-section">Menu Utama</li>
+        <li class="nav-item">
+            <a class="nav-link {% block nav_dashboard %}{% endblock %}" href="{% url 'dashboard' %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% block nav_monitoring %}{% endblock %}" href="{% url 'monitoring' %}">
+                <i class="bi bi-activity"></i> Monitoring Proyek
+            </a>
+        </li>
+
+        <li class="nav-section">Data Master</li>
+        <li class="nav-item">
+            <a class="nav-link {% block nav_client %}{% endblock %}" href="{% url 'client_list' %}">
+                <i class="bi bi-people-fill"></i> Data Klien
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% block nav_project %}{% endblock %}" href="{% url 'project_list' %}">
+                <i class="bi bi-folder2-open"></i> Data Proyek
+            </a>
+        </li>
+
+        <li class="nav-section">Aksi Cepat</li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'client_create' %}">
+                <i class="bi bi-person-plus-fill"></i> Tambah Klien
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'project_create' %}">
+                <i class="bi bi-plus-circle-fill"></i> Tambah Proyek
+            </a>
+        </li>
+
+        <li class="nav-section">Laporan</li>
+        <li class="nav-item">
+            <a class="nav-link {% block nav_laporan %}{% endblock %}" href="{% url 'laporan' %}">
+                <i class="bi bi-file-earmark-bar-graph-fill"></i> Laporan & Export
+            </a>
+        </li>
+    </ul>
+
+    <div class="mt-auto p-3" style="border-top:1px solid rgba(255,255,255,0.08);margin-top:auto;">
+        <div class="d-flex align-items-center gap-2">
+            <div class="avatar-circle">{{ request.user.username|first|upper }}</div>
+            <div>
+                <div style="color:#fff;font-size:0.8rem;font-weight:600;">{{ request.user.username }}</div>
+                <div style="color:rgba(255,255,255,0.5);font-size:0.7rem;">Administrator</div>
+            </div>
+            <a href="{% url 'logout' %}" class="ms-auto" title="Logout">
+                <i class="bi bi-box-arrow-right text-warning" style="font-size:1.1rem;"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div id="main-content">
+    <!-- TOPBAR -->
+    <div id="topbar">
+        <button id="sidebarToggle" class="d-md-none">
+            <i class="bi bi-list"></i>
+        </button>
+        <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <span class="text-muted" style="font-size:0.8rem;">
+                <i class="bi bi-clock me-1"></i>
+                <span id="current-time"></span>
+            </span>
+        </div>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="px-3 pt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show d-flex align-items-center" role="alert" style="border-radius:10px;border:none;box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'danger' or message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}-fill me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- CONTENT -->
+    <div class="content-wrapper">
+        {% block breadcrumb %}{% endblock %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<script>
+    // Clock
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('current-time').textContent = now.toLocaleString('id-ID', {
+            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Sidebar Toggle Mobile
+    document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('show');
+    });
+
+    // Auto-dismiss alerts
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(alert => {
+            new bootstrap.Alert(alert).close();
+        });
+    }, 5000);
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

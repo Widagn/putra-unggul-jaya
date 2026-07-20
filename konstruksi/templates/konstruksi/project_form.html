@@ -1,0 +1,74 @@
+{% extends 'konstruksi/base.html' %}
+{% block title %}{{ title }} - CV Putra Unggul Jaya{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <div class="content-card">
+            <div class="card-header"><i class="bi bi-kanban text-primary me-2"></i>{{ title }}</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-500 small">Kode Proyek <span class="text-danger">*</span></label>
+                            {{ form.kode_proyek }}
+                            <div class="form-text">Contoh: PUJ-2024-001</div>
+                            {% if form.kode_proyek.errors %}<div class="text-danger small">{{ form.kode_proyek.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-500 small">Nama Proyek <span class="text-danger">*</span></label>
+                            {{ form.nama_proyek }}
+                            {% if form.nama_proyek.errors %}<div class="text-danger small">{{ form.nama_proyek.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Klien <span class="text-danger">*</span></label>
+                            {{ form.client }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Kategori <span class="text-danger">*</span></label>
+                            {{ form.kategori }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-500 small">Lokasi Proyek <span class="text-danger">*</span></label>
+                            {{ form.lokasi }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-500 small">Deskripsi</label>
+                            {{ form.deskripsi }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-500 small">Nilai Kontrak (Rp)</label>
+                            {{ form.nilai_kontrak }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-500 small">Tanggal Mulai <span class="text-danger">*</span></label>
+                            {{ form.tanggal_mulai }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-500 small">Deadline <span class="text-danger">*</span></label>
+                            {{ form.deadline }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Progress Awal (%)</label>
+                            {{ form.progress }}
+                        </div>
+                    </div>
+                    <hr class="my-3">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% url 'project-list' %}" class="btn btn-secondary">Batal</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>{{ action }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

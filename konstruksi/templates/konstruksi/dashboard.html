@@ -1,0 +1,241 @@
+{% extends 'konstruksi/base.html' %}
+{% block title %}Dashboard - CV Putra Unggul Jaya{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon bg-primary bg-opacity-10">
+                    <i class="bi bi-kanban text-primary"></i>
+                </div>
+                <span class="badge bg-primary-subtle text-primary">Total</span>
+            </div>
+            <div class="stat-value text-primary">{{ total_proyek }}</div>
+            <div class="stat-label">Total Proyek</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon bg-warning bg-opacity-10">
+                    <i class="bi bi-arrow-repeat text-warning"></i>
+                </div>
+                <span class="badge bg-warning-subtle text-warning">Aktif</span>
+            </div>
+            <div class="stat-value text-warning">{{ proyek_berjalan }}</div>
+            <div class="stat-label">Proyek Berjalan</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon bg-success bg-opacity-10">
+                    <i class="bi bi-check-circle text-success"></i>
+                </div>
+                <span class="badge bg-success-subtle text-success">Selesai</span>
+            </div>
+            <div class="stat-value text-success">{{ proyek_selesai }}</div>
+            <div class="stat-label">Proyek Selesai</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-icon bg-info bg-opacity-10">
+                    <i class="bi bi-people text-info"></i>
+                </div>
+                <span class="badge bg-info-subtle text-info">Klien</span>
+            </div>
+            <div class="stat-value text-info">{{ total_klien }}</div>
+            <div class="stat-label">Total Klien</div>
+        </div>
+    </div>
+</div>
+
+{% if total_overdue > 0 %}
+<div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+    <div><strong>Perhatian!</strong> Terdapat <strong>{{ total_overdue }}</strong> proyek yang melewati deadline.</div>
+</div>
+{% endif %}
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="content-card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-pie-chart text-primary"></i> Status Proyek
+            </div>
+            <div class="card-body d-flex justify-content-center align-items-center" style="min-height:220px;">
+                <canvas id="statusChart" width="220" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="content-card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-bar-chart text-primary"></i> Proyek per Kategori
+            </div>
+            <div class="card-body" style="min-height:220px;">
+                <canvas id="kategoriChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Row -->
+<div class="row g-3">
+    <!-- Proyek Terbaru -->
+    <div class="col-lg-6">
+        <div class="content-card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-clock-history text-primary me-2"></i>Proyek Terbaru</span>
+                <a href="{% url 'project-list' %}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Proyek</th><th>Status</th><th>Progress</th></tr></thead>
+                        <tbody>
+                        {% for p in proyek_terbaru %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'project-detail' p.pk %}" class="text-decoration-none fw-500 text-dark">
+                                    {{ p.kode_proyek }}
+                                </a>
+                                <div class="text-muted small">{{ p.nama_proyek|truncatechars:30 }}</div>
+                            </td>
+                            <td><span class="badge bg-{{ p.get_status_badge }}">{{ p.get_status_display }}</span></td>
+                            <td style="min-width:100px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1"><div class="progress-bar bg-{{ p.get_progress_color }}" style="width:{{ p.progress }}%"></div></div>
+                                    <small class="fw-500">{{ p.progress }}%</small>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Belum ada proyek</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mendekati Deadline -->
+    <div class="col-lg-6">
+        <div class="content-card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-calendar-event text-warning me-2"></i>Mendekati Deadline</span>
+                <a href="{% url 'project-list' %}?status=berjalan" class="btn btn-sm btn-outline-warning">Lihat Semua</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Proyek</th><th>Deadline</th><th>Sisa Hari</th></tr></thead>
+                        <tbody>
+                        {% for p in proyek_deadline %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'project-detail' p.pk %}" class="text-decoration-none fw-500 text-dark">
+                                    {{ p.kode_proyek }}
+                                </a>
+                                <div class="text-muted small">{{ p.client.nama }}</div>
+                            </td>
+                            <td><small>{{ p.deadline|date:"d M Y" }}</small></td>
+                            <td>
+                                {% with sisa=p.sisa_hari %}
+                                <span class="badge {% if sisa <= 7 %}bg-danger{% elif sisa <= 14 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                    {{ sisa }} hari
+                                </span>
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Tidak ada proyek mendekati deadline</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Terbaru -->
+    <div class="col-12">
+        <div class="content-card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-activity text-primary"></i> Update Progress Terbaru
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Proyek</th><th>Tanggal</th><th>Keterangan</th><th>Progress</th><th>Oleh</th></tr></thead>
+                        <tbody>
+                        {% for u in recent_updates %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'project-detail' u.project.pk %}" class="text-decoration-none fw-500">
+                                    {{ u.project.kode_proyek }}
+                                </a>
+                            </td>
+                            <td><small>{{ u.tanggal|date:"d M Y" }}</small></td>
+                            <td><small>{{ u.keterangan|truncatechars:60 }}</small></td>
+                            <td>
+                                <span class="badge bg-primary">{{ u.persentase }}%</span>
+                            </td>
+                            <td><small class="text-muted">{{ u.updated_by|default:"-" }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">Belum ada update</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const COLORS = ['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2'];
+
+// Status Chart
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ chart_status_labels|safe }},
+        datasets: [{ data: {{ chart_status_data|safe }}, backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } } },
+        cutout: '65%'
+    }
+});
+
+// Kategori Chart
+new Chart(document.getElementById('kategoriChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_kat_labels|safe }},
+        datasets: [{ label: 'Jumlah Proyek', data: {{ chart_kat_data|safe }},
+            backgroundColor: COLORS, borderRadius: 6 }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+{% endblock %}

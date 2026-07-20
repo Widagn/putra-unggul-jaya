@@ -1,0 +1,49 @@
+{% extends 'konstruksi/base.html' %}
+{% block title %}{{ title }} - CV Putra Unggul Jaya{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="content-card">
+            <div class="card-header"><i class="bi bi-person-plus text-primary me-2"></i>{{ title }}</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Nama Lengkap <span class="text-danger">*</span></label>
+                            {{ form.nama }}
+                            {% if form.nama.errors %}<div class="text-danger small mt-1">{{ form.nama.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Perusahaan <span class="text-danger">*</span></label>
+                            {{ form.perusahaan }}
+                            {% if form.perusahaan.errors %}<div class="text-danger small mt-1">{{ form.perusahaan.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Telepon <span class="text-danger">*</span></label>
+                            {{ form.telepon }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-500 small">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-500 small">Alamat <span class="text-danger">*</span></label>
+                            {{ form.alamat }}
+                        </div>
+                    </div>
+                    <hr class="my-3">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{% url 'client-list' %}" class="btn btn-secondary">Batal</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>{{ action }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
